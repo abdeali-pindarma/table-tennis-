@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Table Tennis Booking System</title>
+    <style>
+        /* Design System Variables */
+        :root {
+            /* Custom light theme colors */
+            --primary-blue: #3B82F6;
+            --primary-blue-light: #60A5FA;
+            --primary-blue-dark: #1D4ED8;
+            --success-green: #10B981;
+            --success-green-light: #34D399;
+            --warning-orange: #F59E0B;
+            --error-red: #EF4444;
+            
+            --bg-primary: #FAFBFF;
+            --bg-card: #FFFFFF;
+            --bg-accent: #F0F9FF;
+            --bg-gradient: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            
+            --border-light: #E5E7EB;
+            --border-medium: #D1D5DB;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Page Transitions */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ping-pong-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-blue), var(--primary-blue-light));
+            position: relative;
+        }
+
+        .ping-pong-icon::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .admin-link {
+            background: var(--bg-accent);
+            color: var(--primary-blue);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .admin-link:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Welcome Page */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: var(--bg-gradient);
+            border-radius: var(--radius-xl);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(59, 130, 246, 0.05) 0px,
+                rgba(59, 130, 246, 0.05) 20px,
+                transparent 20px,
+                transparent 40px
+            );
+            animation: subtle-move 20s linear infinite;
+        }
+
+        @keyframes subtle-move {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--primary-blue-dark);
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-blue-light);
+        }
+
+        .card h3 {
+            color: var(--primary-blue);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .price-tag {
+            background: linear-gradient(135deg, var(--success-green), var(--success-green-light));
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-lg);
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 1rem 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules-list li {
+            background: var(--bg-accent);
+            margin: 0.5rem 0;
+            padding: 0.8rem;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-light));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--primary-blue-dark), var(--primary-blue));
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-green), var(--success-green-light));
+            color: white;
+        }
+
+        .btn-large {
+            padding: 1.5rem 3rem;
+            font-size: 1.3rem;
+        }
+
+        /* Form Styles */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 3rem;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--bg-card);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-control.invalid {
+            border-color: var(--error-red);
+        }
+
+        .error-message {
+            color: var(--error-red);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Payment Options */
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .payment-option {
+            padding: 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .payment-option:hover {
+            border-color: var(--primary-blue-light);
+        }
+
+        .payment-option.selected {
+            border-color: var(--primary-blue);
+            background: var(--bg-accent);
+        }
+
+        /* QR Code */
+        .qr-container {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--bg-accent);
+            border-radius: var(--radius-lg);
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 1rem auto;
+            background: white;
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .qr-placeholder {
+            width: 180px;
+            height: 180px;
+            background: repeating-linear-gradient(
+                45deg,
+                #000 0px,
+                #000 10px,
+                #fff 10px,
+                #fff 20px
+            );
+            opacity: 0.8;
+        }
+
+        /* Admin Dashboard */
+        .admin-login {
+            max-width: 400px;
+            margin: 2rem auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            border-left: 6px solid var(--primary-blue);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .table th {
+            background: var(--bg-accent);
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg-accent);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: rgba(249, 158, 11, 0.1);
+            color: var(--warning-orange);
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-red);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-green);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        .toast.error {
+            background: var(--error-red);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-options {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .table {
+                min-width: 600px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .text-center { text-align: center; }
+        .text-success { color: var(--success-green); }
+        .text-error { color: var(--error-red); }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="ping-pong-icon"></div>
+                TT Booking
+            </div>
+            <a href="#" class="admin-link" onclick="showAdminLogin()">Admin Panel</a>
+        </div>
+    </header>
+
+    <!-- Welcome Page -->
+    <div id="welcomePage" class="page active">
+        <div class="container">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Table Tennis Booking System</h1>
+                    <p>Professional table tennis facility with modern amenities</p>
+                    <button class="btn btn-primary btn-large" onclick="showBookingPage()">
+                        🏓 Book Now
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h3>📋 Booking Information</h3>
+                    <ul class="rules-list">
+                        <li>Select your preferred time slot</li>
+                        <li>Advance booking required</li>
+                        <li>Minimum 1 hour booking</li>
+                        <li>Maximum 4 hours per booking</li>
+                        <li>Payment required at time of booking</li>
+                        <li>Cancellation allowed 2 hours before</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>💰 Pricing &amp; Payment</h3>
+                    <div class="price-tag">₹50 per hour</div>
+                    <p>We accept UPI payments and cash. For UPI payments, scan the QR code that will be displayed after selecting your booking details.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Form Page -->
+    <div id="bookingPage" class="page">
+        <div class="container">
+            <div class="form-container">
+                <h2 class="text-center" style="margin-bottom: 2rem; color: var(--primary-blue);">Book Your Table</h2>
+                
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label class="form-label" for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" class="form-control" required>
+                        <div class="error-message" id="nameError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phoneNumber">Phone Number *</label>
+                        <input type="tel" id="phoneNumber" class="form-control" placeholder="+91 XXXXX XXXXX" required>
+                        <div class="error-message" id="phoneError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="hours">Number of Hours</label>
+                        <select id="hours" class="form-control" required>
+                            <option value="">Select hours</option>
+                            <option value="1">1 Hour - ₹50</option>
+                            <option value="2">2 Hours - ₹100</option>
+                            <option value="3">3 Hours - ₹150</option>
+                            <option value="4">4 Hours - ₹200</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="timeSlot">Time Slot *</label>
+                        <select id="timeSlot" class="form-control" required>
+                            <option value="">Select your time slot</option>
+                            <option value="6:00 AM - 7:00 AM">6:00 AM - 7:00 AM</option>
+                            <option value="7:00 AM - 8:00 AM">7:00 AM - 8:00 AM</option>
+                            <option value="8:00 AM - 9:00 AM">8:00 AM - 9:00 AM</option>
+                            <option value="9:00 AM - 10:00 AM">9:00 AM - 10:00 AM</option>
+                            <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                            <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                            <option value="12:00 PM - 1:00 PM">12:00 PM - 1:00 PM</option>
+                            <option value="1:00 PM - 2:00 PM">1:00 PM - 2:00 PM</option>
+                            <option value="2:00 PM - 3:00 PM">2:00 PM - 3:00 PM</option>
+                            <option value="3:00 PM - 4:00 PM">3:00 PM - 4:00 PM</option>
+                            <option value="4:00 PM - 5:00 PM">4:00 PM - 5:00 PM</option>
+                            <option value="5:00 PM - 6:00 PM">5:00 PM - 6:00 PM</option>
+                            <option value="6:00 PM - 7:00 PM">6:00 PM - 7:00 PM</option>
+                            <option value="7:00 PM - 8:00 PM">7:00 PM - 8:00 PM</option>
+                            <option value="8:00 PM - 9:00 PM">8:00 PM - 9:00 PM</option>
+                            <option value="9:00 PM - 10:00 PM">9:00 PM - 10:00 PM</option>
+                        </select>
+                        <div class="error-message" id="timeSlotError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Payment Method *</label>
+                        <div class="payment-options">
+                            <div class="payment-option" onclick="selectPayment('upi')">
+                                <h4>💳 UPI Payment</h4>
+                                <p>Scan QR code to pay</p>
+                            </div>
+                            <div class="payment-option" onclick="selectPayment('cash')">
+                                <h4>💵 Cash Payment</h4>
+                                <p>Pay at the facility</p>
+                            </div>
+                        </div>
+                        <input type="hidden" id="paymentMethod" required>
+                    </div>
+
+                    <div id="qrCodeContainer" class="qr-container hidden">
+                        <h3>Scan QR Code to Pay</h3>
+                        <div class="qr-code">
+                            <div class="qr-placeholder"></div>
+                        </div>
+                        <p>Amount: <span id="totalAmount">₹0</span></p>
+                        <p style="font-size: 0.875rem; color: var(--text-muted);">Scan with any UPI app to complete payment</p>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                        <button type="button" class="btn btn-secondary" onclick="showWelcomePage()" style="flex: 1;">
+                            ← Back
+                        </button>
+                        <button type="submit" class="btn btn-primary" style="flex: 2;">
+                            <span id="submitText">Confirm Booking</span>
+                            <span id="submitSpinner" class="loading-spinner hidden"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Page -->
+    <div id="confirmationPage" class="page">
+        <div class="container">
+            <div class="form-container text-center">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🎉</div>
+                <h2 style="color: var(--success-green); margin-bottom: 1rem;">Booking Confirmed!</h2>
+                
+                <div class="card" style="margin: 2rem 0; text-align: left;">
+                    <h3>Booking Details</h3>
+                    <div id="bookingDetails"></div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn btn-secondary" onclick="showBookingPage()">Book Another</button>
+                    <button class="btn btn-primary" onclick="showWelcomePage()">Go Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Page -->
+    <div id="adminLoginPage" class="page">
+        <div class="container">
+            <div class="admin-login">
+                <div class="form-container">
+                    <h2 class="text-center" style="margin-bottom: 2rem; color: var(--primary-blue);">Admin Login</h2>
+                    
+                    <form id="adminLoginForm">
+                        <div class="form-group">
+                            <label class="form-label" for="adminPassword">Password</label>
+                            <input type="password" id="adminPassword" class="form-control" required>
+                            <div class="error-message" id="adminError"></div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Login to Dashboard
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-2">
+                        <button class="btn btn-secondary" onclick="showWelcomePage()">← Back to Home</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="page">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 style="color: var(--primary-blue);">Admin Dashboard</h2>
+                <button class="btn btn-secondary" onclick="showWelcomePage()">← Back to Home</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalBookingsToday">0</div>
+                    <div class="stat-label">Today's Bookings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRevenueToday">₹0</div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingBookings">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedBookings">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-light);">
+                    <h3 style="color: var(--primary-blue);">All Bookings</h3>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <input type="text" id="searchBookings" class="form-control" placeholder="Search by name or phone..." style="max-width: 300px;">
+                        <button class="btn btn-primary" onclick="exportBookings()">📊 Export Data</button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table" id="bookingsTable">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Hours</th>
+                                <th>Time Slot</th>
+                                <th>Cost</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Date/Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state management (in-memory storage)
+        let currentPage = 'welcomePage';
+        let selectedPaymentMethod = '';
+        let bookings = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Initialize with sample data for demonstration
+            initializeSampleData();
+            
+            // Set up form event listeners
+            setupFormListeners();
+            
+            // Update dashboard if we're on it
+            if (currentPage === 'adminDashboard') {
+                updateDashboard();
+            }
+        }
+
+        function setupFormListeners() {
+            // Booking form submission
+            document.getElementById('bookingForm').addEventListener('submit', handleBookingSubmission);
+            
+            // Admin login form submission
+            document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+            
+            // Real-time form validation
+            document.getElementById('fullName').addEventListener('input', validateName);
+            document.getElementById('phoneNumber').addEventListener('input', validatePhone);
+            document.getElementById('hours').addEventListener('change', updateTotalAmount);
+            
+            // Search functionality
+            document.getElementById('searchBookings').addEventListener('input', searchBookings);
+        }
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show target page
+            document.getElementById(pageId).classList.add('active');
+            currentPage = pageId;
+            
+            // Update dashboard if showing admin dashboard
+            if (pageId === 'adminDashboard') {
+                updateDashboard();
+            }
+        }
+
+        function showWelcomePage() {
+            showPage('welcomePage');
+        }
+
+        function showBookingPage() {
+            showPage('bookingPage');
+            resetBookingForm();
+        }
+
+        function showConfirmationPage() {
+            showPage('confirmationPage');
+        }
+
+        function showAdminLogin() {
+            showPage('adminLoginPage');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminError').textContent = '';
+        }
+
+        function showAdminDashboard() {
+            showPage('adminDashboard');
+        }
+
+        // Booking Form Functions
+        function selectPayment(method) {
+            selectedPaymentMethod = method;
+            document.getElementById('paymentMethod').value = method;
+            
+            // Update UI
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            event.target.closest('.payment-option').classList.add('selected');
+            
+            // Show/hide QR code
+            if (method === 'upi') {
+                document.getElementById('qrCodeContainer').classList.remove('hidden');
+                updateTotalAmount();
+            } else {
+                document.getElementById('qrCodeContainer').classList.add('hidden');
+            }
+        }
+
+        function updateTotalAmount() {
+            const hours = parseInt(document.getElementById('hours').value || 0);
+            const total = hours * 50;
+            document.getElementById('totalAmount').textContent = `₹${total}`;
+        }
+
+        function validateName() {
+            const name = document.getElementById('fullName').value.trim();
+            const nameError = document.getElementById('nameError');
+            
+            if (name.length < 2) {
+                nameError.textContent = 'Name must be at least 2 characters long';
+                document.getElementById('fullName').classList.add('invalid');
+                return false;
+            } else {
+                nameError.textContent = '';
+                document.getElementById('fullName').classList.remove('invalid');
+                return true;
+            }
+        }
+
+        function validatePhone() {
+            const phone = document.getElementById('phoneNumber').value.trim();
+            const phoneError = document.getElementById('phoneError');
+            const phoneRegex = /^[+]?[0-9]{10,15}$/;
+            
+            if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+                phoneError.textContent = 'Please enter a valid phone number';
+                document.getElementById('phoneNumber').classList.add('invalid');
+                return false;
+            } else {
+                phoneError.textContent = '';
+                document.getElementById('phoneNumber').classList.remove('invalid');
+                return true;
+            }
+        }
+
+        function resetBookingForm() {
+            document.getElementById('bookingForm').reset();
+            document.getElementById('paymentMethod').value = '';
+            document.getElementById('timeSlot').value = '';
+            selectedPaymentMethod = '';
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.getElementById('qrCodeContainer').classList.add('hidden');
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.textContent = '';
+            });
+            document.querySelectorAll('.form-control').forEach(control => {
+                control.classList.remove('invalid');
+            });
+        }
+
+        async function handleBookingSubmission(e) {
+            e.preventDefault();
+            
+            // Validate form
+            const isNameValid = validateName();
+            const isPhoneValid = validatePhone();
+            const hours = document.getElementById('hours').value;
+            const timeSlot = document.getElementById('timeSlot').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            if (!isNameValid || !isPhoneValid || !hours || !timeSlot || !paymentMethod) {
+                if (!timeSlot) {
+                    document.getElementById('timeSlotError').textContent = 'Please select a time slot';
+                    document.getElementById('timeSlot').classList.add('invalid');
+                }
+                showToast('Please fill in all required fields correctly', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const submitText = document.getElementById('submitText');
+            const submitSpinner = document.getElementById('submitSpinner');
+            submitText.textContent = 'Processing...';
+            submitSpinner.classList.remove('hidden');
+            
+            // Simulate processing delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Create booking
+            const booking = {
+                id: generateBookingId(),
+                name: document.getElementById('fullName').value.trim(),
+                phone: document.getElementById('phoneNumber').value.trim(),
+                hours: parseInt(hours),
+                timeSlot: timeSlot,
+                cost: parseInt(hours) * 50,
+                paymentMethod: paymentMethod,
+                status: 'Pending',
+                dateTime: new Date().toISOString(),
+                bookingDate: new Date().toISOString().split('T')[0],
+                timestamp: Date.now()
+            };
+            
+            // Save booking (in-memory)
+            bookings.push(booking);
+            saveBookings();
+            
+            // Show confirmation
+            displayBookingConfirmation(booking);
+            showConfirmationPage();
+            
+            // Reset loading state
+            submitText.textContent = 'Confirm Booking';
+            submitSpinner.classList.add('hidden');
+            
+            showToast('Booking confirmed successfully!');
+        }
+
+        function generateBookingId() {
+            const timestamp = Date.now().toString(36);
+            const random = Math.random().toString(36).substr(2, 5);
+            return `TT${timestamp}${random}`.toUpperCase();
+        }
+
+        function displayBookingConfirmation(booking) {
+            const details = `
+                <p><strong>Booking ID:</strong> ${booking.id}</p>
+                <p><strong>Name:</strong> ${booking.name}</p>
+                <p><strong>Phone:</strong> ${booking.phone}</p>
+                <p><strong>Duration:</strong> ${booking.hours} hour(s)</p>
+                <p><strong>Time Slot:</strong> ${booking.timeSlot}</p>
+                <p><strong>Total Cost:</strong> ₹${booking.cost}</p>
+                <p><strong>Payment Method:</strong> ${booking.paymentMethod.toUpperCase()}</p>
+                <p><strong>Status:</strong> <span class="status-badge status-pending">Pending</span></p>
+                <p><strong>Date/Time:</strong> ${new Date(booking.dateTime).toLocaleString()}</p>
+            `;
+            document.getElementById('bookingDetails').innerHTML = details;
+        }
+
+        // Admin Functions
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('adminPassword').value;
+            const adminError = document.getElementById('adminError');
+            
+            if (password === 'najmi123') {
+                showAdminDashboard();
+            } else {
+                adminError.textContent = 'Invalid password';
+                document.getElementById('adminPassword').classList.add('invalid');
+            }
+        }
+
+        function updateDashboard() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const todaysBookings = bookings.filter(booking => {
+                const bookingDate = new Date(booking.dateTime);
+                bookingDate.setHours(0, 0, 0, 0);
+                return bookingDate.getTime() === today.getTime();
+            });
+            
+            const todaysRevenue = todaysBookings.reduce((total, booking) => total + booking.cost, 0);
+            const pendingCount = bookings.filter(b => b.status === 'Pending').length;
+            const completedCount = bookings.filter(b => b.status === 'Completed').length;
+            
+            document.getElementById('totalBookingsToday').textContent = todaysBookings.length;
+            document.getElementById('totalRevenueToday').textContent = `₹${todaysRevenue}`;
+            document.getElementById('pendingBookings').textContent = pendingCount;
+            document.getElementById('completedBookings').textContent = completedCount;
+            
+            renderBookingsTable();
+        }
+
+        function renderBookingsTable() {
+            const tbody = document.getElementById('bookingsTableBody');
+            
+            if (bookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No bookings found</td></tr>';
+                return;
+            }
+            
+            const sortedBookings = [...bookings].sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+            
+            tbody.innerHTML = sortedBookings.map(booking => `
+                <tr>
+                    <td><strong>${booking.id}</strong></td>
+                    <td>${booking.name}</td>
+                    <td>${booking.phone}</td>
+                    <td>${booking.hours}h</td>
+                    <td><span style="font-weight: 500; color: var(--primary-blue);">${booking.timeSlot || 'Not specified'}</span></td>
+                    <td>₹${booking.cost}</td>
+                    <td>${booking.paymentMethod.toUpperCase()}</td>
+                    <td><span class="status-badge status-${booking.status.toLowerCase()}">${booking.status}</span></td>
+                    <td>${new Date(booking.dateTime).toLocaleString()}</td>
+                    <td>
+                        ${booking.status === 'Pending' ? 
+                            `<button class="btn btn-success" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin-right: 0.25rem;" onclick="markAsCompleted('${booking.id}')">Complete</button>` :
+                            ''}
+                        <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; background: var(--error-red); color: white;" onclick="deleteBooking('${booking.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function markAsCompleted(bookingId) {
+            const bookingIndex = bookings.findIndex(b => b.id === bookingId);
+            if (bookingIndex !== -1) {
+                bookings[bookingIndex].status = 'Completed';
+                saveBookings();
+                updateDashboard();
+                showToast('Booking marked as completed');
+            }
+        }
+
+        function deleteBooking(bookingId) {
+            if (confirm('Are you sure you want to delete this booking?')) {
+                const bookingIndex = bookings.findIndex(b => b.id === bookingId);
+                if (bookingIndex !== -1) {
+                    bookings.splice(bookingIndex, 1);
+                    saveBookings();
+                    updateDashboard();
+                    showToast('Booking deleted successfully');
+                }
+            }
+        }
+
+        function searchBookings() {
+            const searchTerm = document.getElementById('searchBookings').value.toLowerCase();
+            const rows = document.querySelectorAll('#bookingsTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function exportBookings() {
+            if (bookings.length === 0) {
+                showToast('No bookings to export', 'error');
+                return;
+            }
+            
+            const csvContent = [
+                ['Booking ID', 'Name', 'Phone', 'Hours', 'Time Slot', 'Cost', 'Payment Method', 'Status', 'Date/Time'],
+                ...bookings.map(booking => [
+                    booking.id,
+                    booking.name,
+                    booking.phone,
+                    booking.hours,
+                    booking.timeSlot || 'Not specified',
+                    booking.cost,
+                    booking.paymentMethod,
+                    booking.status,
+                    new Date(booking.dateTime).toLocaleString()
+                ])
+            ].map(row => row.join(',')).join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `bookings_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showToast('Bookings exported successfully!');
+            }
+        }
+
+        // Data Management (in-memory storage)
+        function saveBookings() {
+            // IMPORTANT: Due to sandbox restrictions, browser storage cannot be used
+            // Data is automatically saved in memory but will be lost on page refresh
+            // In a production environment, you would use server-side storage
+            console.log('Booking saved in memory:', bookings.length, 'total bookings');
+        }
+
+        function initializeSampleData() {
+            // Start with empty bookings array - no sample data
+            // Note: Due to sandbox restrictions, localStorage cannot be used
+            // Data will persist only during the current session
+            if (bookings.length === 0) {
+                bookings = [];
+            }
+            console.log('Initialized with empty bookings array');
+        }
+
+        // Utility Functions
+        function showToast(message, type = 'success') {
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.toast');
+            existingToasts.forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize the application
+        initializeApp();
+    </script>
+</body>
+</html>
